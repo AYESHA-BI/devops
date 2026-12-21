@@ -248,3 +248,23 @@ footer {
     display: none;
   }
 }
+.forgot-btn {
+  display: block;
+  margin: 12px 0;
+  margin-left: auto;
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: #477b50;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.forgot-btn:hover {
+  text-decoration: underline;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

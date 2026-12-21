@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     allowedHosts: [
-      '58e17e5ed162b8d4-1-5173.papa.r.killercoda.com'
+      'd3bfba359aef976b-1-5173.papa.r.killercoda.com'
     ]
   }
 })
