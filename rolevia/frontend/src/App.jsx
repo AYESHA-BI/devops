@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+
 import {
   signUp,
   confirmSignUp,
@@ -8,6 +9,8 @@ import {
   resetPassword,
   confirmResetPassword
 } from 'aws-amplify/auth'
+
+import CandidateProfile from './CandidateProfile.jsx'
 import './App.css'
 
 function App() {
@@ -23,6 +26,8 @@ function App() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
+
+  const [activePage, setActivePage] = useState('dashboard')
 
   function validatePassword(value) {
     return (
@@ -153,7 +158,9 @@ function App() {
           setConfirmationCode('')
           setMessage('Verification code sent to your email.')
         } else {
-          setMessage('Registration step: ' + result.nextStep.signUpStep)
+          setMessage(
+            'Registration step: ' + result.nextStep.signUpStep
+          )
         }
       }
 
@@ -165,7 +172,8 @@ function App() {
 
         if (result.isSignedIn) {
           setSignedIn(true)
-          setMessage('Welcome to Rolevia!')
+          setActivePage('dashboard')
+          setMessage('')
         } else {
           setMessage(
             'Additional sign-in step required: ' +
@@ -207,7 +215,8 @@ function App() {
         setMessage('Password reset code sent to your email.')
       } else {
         setMessage(
-          'Next reset step: ' + result.nextStep.resetPasswordStep
+          'Next reset step: ' +
+          result.nextStep.resetPasswordStep
         )
       }
 
@@ -221,16 +230,128 @@ function App() {
   async function handleLogout() {
     try {
       await signOut()
+
       setSignedIn(false)
+      setActivePage('dashboard')
       setMode('login')
       setStep('form')
       setPassword('')
       setMessage('You have logged out successfully.')
+
     } catch (error) {
       setMessage(error.message || 'Logout failed.')
     }
   }
 
+  // CANDIDATE PROFILE PAGE
+  if (signedIn && activePage === 'profile') {
+    return (
+      <CandidateProfile
+        email={email}
+        onBack={() => setActivePage('dashboard')}
+      />
+    )
+  }
+
+  // CANDIDATE DASHBOARD
+  if (signedIn) {
+    return (
+      <main className="page">
+
+        <nav className="navbar">
+          <div className="brand">
+            ROLE<span>VIA</span>
+          </div>
+
+          <span className="nav-text">
+            Your career journey starts here
+          </span>
+
+          <button
+            className="submit-btn"
+            type="button"
+            onClick={handleLogout}
+          >
+            Logout
+          </button>
+        </nav>
+
+        <section className="dashboard">
+
+          <div className="dashboard-heading">
+            <span className="candidate-label">
+              CANDIDATE / JOB SEEKER
+            </span>
+
+            <h1>Welcome to Rolevia!</h1>
+
+            <p>
+              Discover opportunities. Prepare. Apply. Track your progress.
+            </p>
+
+            <p>Signed in as: {email}</p>
+          </div>
+
+          <div className="dashboard-grid">
+
+            <div className="dashboard-card">
+              <h3>Find Jobs</h3>
+              <p>Discover relevant job opportunities.</p>
+              <button type="button">
+                Explore Jobs
+              </button>
+            </div>
+
+            <div className="dashboard-card">
+              <h3>My Applications</h3>
+              <p>Manage and track your job applications.</p>
+              <button type="button">
+                View Applications
+              </button>
+            </div>
+
+            <div className="dashboard-card">
+              <h3>Interview Tracking</h3>
+              <p>Track interview schedules and progress.</p>
+              <button type="button">
+                View Interviews
+              </button>
+            </div>
+
+            <div className="dashboard-card">
+              <h3>My Profile</h3>
+              <p>Manage your personal and professional details.</p>
+              <button
+                type="button"
+                onClick={() => setActivePage('profile')}
+              >
+                View Profile
+              </button>
+            </div>
+
+            <div className="dashboard-card">
+              <h3>Career Support</h3>
+              <p>Get guidance during your job search.</p>
+              <button type="button">
+                Get Support
+              </button>
+            </div>
+
+            <div className="dashboard-card">
+              <h3>Career Outcomes</h3>
+              <p>Record offers and career outcomes.</p>
+              <button type="button">
+                View Outcomes
+              </button>
+            </div>
+
+          </div>
+        </section>
+      </main>
+    )
+  }
+
+  // LOGIN AND REGISTRATION PAGE
   return (
     <main className="page">
 
@@ -238,6 +359,7 @@ function App() {
         <div className="brand">
           ROLE<span>VIA</span>
         </div>
+
         <span className="nav-text">
           Your career journey starts here
         </span>
@@ -294,259 +416,229 @@ function App() {
             CANDIDATE / JOB SEEKER
           </div>
 
-          {signedIn ? (
-            <>
-              <h2>Welcome to Rolevia!</h2>
+          <h2>
+            {step === 'verify'
+              ? 'Verify your email'
+              : step === 'reset'
+                ? 'Reset your password'
+                : mode === 'register'
+                  ? 'Create your account'
+                  : 'Welcome back'}
+          </h2>
 
-              <p className="subtitle">
-                You are signed in successfully.
-              </p>
+          <p className="subtitle">
+            {step === 'verify'
+              ? 'Enter the verification code sent to your email.'
+              : step === 'reset'
+                ? 'Enter your reset code and create a new password.'
+                : mode === 'register'
+                  ? 'Register to start your career journey.'
+                  : 'Login to continue to your Rolevia account.'}
+          </p>
 
-              <p>{email}</p>
-
-              {message && (
-                <div className="message" role="status">
-                  {message}
-                </div>
-              )}
+          {step === 'form' && (
+            <div className="tabs">
 
               <button
-                className="submit-btn"
+                className={mode === 'register' ? 'active' : ''}
                 type="button"
-                onClick={handleLogout}
+                onClick={() => changeMode('register')}
               >
-                Logout
+                Register
               </button>
-            </>
-          ) : (
-            <>
 
-              <h2>
-                {step === 'verify'
-                  ? 'Verify your email'
-                  : step === 'reset'
-                    ? 'Reset your password'
-                    : mode === 'register'
-                      ? 'Create your account'
-                      : 'Welcome back'}
-              </h2>
+              <button
+                className={mode === 'login' ? 'active' : ''}
+                type="button"
+                onClick={() => changeMode('login')}
+              >
+                Login
+              </button>
 
-              <p className="subtitle">
-                {step === 'verify'
-                  ? 'Enter the verification code sent to your email.'
-                  : step === 'reset'
-                    ? 'Enter your reset code and create a new password.'
-                    : mode === 'register'
-                      ? 'Register to start your career journey.'
-                      : 'Login to continue to your Rolevia account.'}
-              </p>
+            </div>
+          )}
 
-              {step === 'form' && (
-                <div className="tabs">
+          <form onSubmit={handleSubmit}>
 
-                  <button
-                    className={mode === 'register' ? 'active' : ''}
-                    type="button"
-                    onClick={() => changeMode('register')}
-                  >
-                    Register
-                  </button>
+            {step === 'form' && mode === 'register' && (
+              <label>
+                Full name
 
-                  <button
-                    className={mode === 'login' ? 'active' : ''}
-                    type="button"
-                    onClick={() => changeMode('login')}
-                  >
-                    Login
-                  </button>
+                <input
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  autoComplete="name"
+                  required
+                />
+              </label>
+            )}
 
-                </div>
-              )}
+            <label>
+              Email address
 
-              <form onSubmit={handleSubmit}>
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="email"
+                disabled={step !== 'form'}
+                required
+              />
+            </label>
 
-                {step === 'form' && mode === 'register' && (
-                  <label>
-                    Full name
+            {step === 'verify' && (
+              <label>
+                Email verification code
 
-                    <input
-                      type="text"
-                      placeholder="Enter your full name"
-                      value={name}
-                      onChange={e => setName(e.target.value)}
-                      autoComplete="name"
-                      required
-                    />
-                  </label>
-                )}
+                <input
+                  type="text"
+                  placeholder="Enter verification code"
+                  value={confirmationCode}
+                  onChange={e => setConfirmationCode(e.target.value)}
+                  required
+                />
+              </label>
+            )}
 
+            {step === 'reset' && (
+              <>
                 <label>
-                  Email address
+                  Password reset code
 
                   <input
-                    type="email"
-                    placeholder="Enter your email address"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    autoComplete="email"
-                    disabled={step !== 'form'}
+                    type="text"
+                    placeholder="Enter reset code"
+                    value={confirmationCode}
+                    onChange={e => setConfirmationCode(e.target.value)}
                     required
                   />
                 </label>
 
-                {step === 'verify' && (
+                <label>
+                  New password
+
+                  <input
+                    type="password"
+                    placeholder="Enter new password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Confirm new password
+
+                  <input
+                    type="password"
+                    placeholder="Confirm new password"
+                    value={confirmPassword}
+                    onChange={e => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    required
+                  />
+                </label>
+              </>
+            )}
+
+            {step === 'form' && (
+              <>
+                <label>
+                  Password
+
+                  <input
+                    type="password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    autoComplete={
+                      mode === 'register'
+                        ? 'new-password'
+                        : 'current-password'
+                    }
+                    required
+                  />
+                </label>
+
+                {mode === 'register' && (
                   <label>
-                    Email verification code
+                    Confirm password
 
                     <input
-                      type="text"
-                      placeholder="Enter verification code"
-                      value={confirmationCode}
-                      onChange={e => setConfirmationCode(e.target.value)}
+                      type="password"
+                      placeholder="Re-enter your password"
+                      value={confirmPassword}
+                      onChange={e => setConfirmPassword(e.target.value)}
+                      autoComplete="new-password"
                       required
                     />
                   </label>
                 )}
+              </>
+            )}
 
-                {step === 'reset' && (
-                  <>
-                    <label>
-                      Password reset code
-
-                      <input
-                        type="text"
-                        placeholder="Enter reset code"
-                        value={confirmationCode}
-                        onChange={e => setConfirmationCode(e.target.value)}
-                        required
-                      />
-                    </label>
-
-                    <label>
-                      New password
-
-                      <input
-                        type="password"
-                        placeholder="Enter new password"
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                        autoComplete="new-password"
-                        required
-                      />
-                    </label>
-
-                    <label>
-                      Confirm new password
-
-                      <input
-                        type="password"
-                        placeholder="Confirm new password"
-                        value={confirmPassword}
-                        onChange={e => setConfirmPassword(e.target.value)}
-                        autoComplete="new-password"
-                        required
-                      />
-                    </label>
-                  </>
-                )}
-
-                {step === 'form' && (
-                  <>
-                    <label>
-                      Password
-
-                      <input
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                        autoComplete={
-                          mode === 'register'
-                            ? 'new-password'
-                            : 'current-password'
-                        }
-                        required
-                      />
-                    </label>
-
-                    {mode === 'register' && (
-                      <label>
-                        Confirm password
-
-                        <input
-                          type="password"
-                          placeholder="Re-enter your password"
-                          value={confirmPassword}
-                          onChange={e => setConfirmPassword(e.target.value)}
-                          autoComplete="new-password"
-                          required
-                        />
-                      </label>
-                    )}
-                  </>
-                )}
-
-                {message && (
-                  <div className="message" role="status">
-                    {message}
-                  </div>
-                )}
-
-                <button
-                  className="submit-btn"
-                  type="submit"
-                  disabled={loading}
-                >
-                  {loading
-                    ? 'Please wait...'
-                    : step === 'verify'
-                      ? 'Verify Email'
-                      : step === 'reset'
-                        ? 'Update Password'
-                        : mode === 'register'
-                          ? 'Create Candidate Account'
-                          : 'Login to Rolevia'}
-                </button>
-
-              </form>
-
-              {step === 'form' && mode === 'login' && (
-                <button
-                  type="button"
-                  className="forgot-btn"
-                  disabled={loading}
-                  onClick={handleForgotPassword}
-                >
-                  Forgot Password?
-                </button>
-              )}
-
-              {step !== 'form' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep('form')
-                    setMessage('')
-                    setPassword('')
-                    setConfirmPassword('')
-                    setConfirmationCode('')
-                  }}
-                >
-                  Back to Login / Register
-                </button>
-              )}
-
-              <div className="security">
-                <span>🔐</span>
-
-                <div>
-                  <strong>Secure account access</strong>
-                  <p>Authentication powered by AWS Cognito.</p>
-                </div>
+            {message && (
+              <div className="message" role="status">
+                {message}
               </div>
+            )}
 
-            </>
+            <button
+              className="submit-btn"
+              type="submit"
+              disabled={loading}
+            >
+              {loading
+                ? 'Please wait...'
+                : step === 'verify'
+                  ? 'Verify Email'
+                  : step === 'reset'
+                    ? 'Update Password'
+                    : mode === 'register'
+                      ? 'Create Candidate Account'
+                      : 'Login to Rolevia'}
+            </button>
+
+          </form>
+
+          {step === 'form' && mode === 'login' && (
+            <button
+              type="button"
+              className="forgot-btn"
+              disabled={loading}
+              onClick={handleForgotPassword}
+            >
+              Forgot Password?
+            </button>
           )}
+
+          {step !== 'form' && (
+            <button
+              type="button"
+              onClick={() => {
+                setStep('form')
+                setMessage('')
+                setPassword('')
+                setConfirmPassword('')
+                setConfirmationCode('')
+              }}
+            >
+              Back to Login / Register
+            </button>
+          )}
+
+          <div className="security">
+            <span>🔐</span>
+
+            <div>
+              <strong>Secure account access</strong>
+              <p>Authentication powered by AWS Cognito.</p>
+            </div>
+          </div>
 
           <p className="terms">
             By continuing, you agree to Rolevia's
@@ -556,7 +648,6 @@ function App() {
         </div>
 
       </section>
-
     </main>
   )
 }

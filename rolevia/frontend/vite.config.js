@@ -5,8 +5,6 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: '0.0.0.0',
-    allowedHosts: [
-      'd3bfba359aef976b-1-5173.papa.r.killercoda.com'
-    ]
+    allowedHosts: true
   }
 })
