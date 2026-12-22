@@ -1,21 +1,12 @@
 
-/* =================================
-   ROLEVIA - CANDIDATE PROFILE
-   Theme: Pink + Pale Yellow Green
-================================= */
-
 .profile-page {
   min-height: 100vh;
   width: 100%;
-  max-width: 1150px;
-  margin: 0 auto;
-  padding: 45px 30px 65px;
-  color: #294438;
+  padding: 45px 5%;
   background: #F7FFE0;
+  color: #294438;
   box-sizing: border-box;
 }
-
-/* Header */
 
 .profile-header {
   display: flex;
@@ -44,46 +35,28 @@
   font-size: 12px;
 }
 
-/* Buttons */
-
-.back-btn {
-  border: 1px solid #FF55A2;
-  background: #fff;
-  color: #294438;
-  border-radius: 9px;
-  padding: 12px 18px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.back-btn:hover {
-  background: #FF55A2;
-  color: white;
-}
-
-/* Main Form */
-
 .profile-form {
-  background: #fff;
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
   padding: 35px;
-  border: 1px solid #f6c4d9;
+  background: #FFFFFF;
+  border: none;
   border-radius: 18px;
-  box-shadow: 0 12px 35px rgba(255, 85, 162, 0.10);
+  box-shadow: 0 12px 35px rgba(41, 68, 56, 0.08);
+  box-sizing: border-box;
 }
-
-/* Sections */
 
 .profile-section {
   padding: 25px;
   margin-bottom: 25px;
   background: #F7FFE0;
-  border: 1px solid #e6edcf;
+  border: none;
   border-radius: 13px;
 }
 
 .profile-section h2 {
-  color: #294438;
+  color: #FF55A2;
   font-size: 20px;
   margin: 0 0 8px;
 }
@@ -91,7 +64,6 @@
 .profile-section h3 {
   color: #FF55A2;
   font-size: 16px;
-  margin-bottom: 20px;
 }
 
 .profile-section p {
@@ -99,25 +71,19 @@
   margin-bottom: 22px;
 }
 
-/* Input Grid */
-
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px 25px;
 }
 
-/* Labels */
-
 .profile-form label {
   display: block;
-  color: #405b49;
+  color: #405B49;
   font-weight: 600;
   font-size: 13px;
   margin-bottom: 18px;
 }
-
-/* Text Inputs */
 
 .profile-form input,
 .profile-form select {
@@ -126,9 +92,9 @@
   min-height: 46px;
   padding: 13px 14px;
   margin-top: 9px;
-  border: 1px solid #e6c4d3;
+  border: 1px solid #D8DFC5;
   border-radius: 9px;
-  background: #fff;
+  background: #F7FFE0;
   color: #294438;
   font-size: 14px;
   outline: none;
@@ -138,72 +104,187 @@
 
 .profile-form input:focus,
 .profile-form select:focus {
-  border-color: #FF55A2;
-  box-shadow: 0 0 0 3px rgba(255, 85, 162, 0.15);
+  border-color: #A8B69A;
+  box-shadow: 0 0 0 3px rgba(168, 182, 154, 0.15);
 }
 
-/* Disabled Email */
-
 .profile-form input:disabled {
-  background: #f3f3ed;
+  background: #F0F1E9;
   color: #718474;
   cursor: not-allowed;
 }
 
-/* Education Cards */
-
 .education-card {
   padding: 22px;
   margin: 18px 0;
-  background: #fff;
-  border: 1px solid #f6c4d9;
+  background: #FFFFFF;
+  border: none;
   border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(41, 68, 56, 0.05);
 }
 
 .education-card h3 {
   margin-top: 0;
-  color: #FF55A2;
 }
 
-/* Education Buttons */
-
-.education-card .back-btn {
-  margin-top: 8px;
-}
-
-/* Messages */
-
-.profile-message {
-  color: #294438;
-  background: #F7FFE0;
-  border-left: 4px solid #FF55A2;
-  padding: 13px;
-  border-radius: 8px;
-  font-size: 14px;
-  margin-bottom: 20px;
-}
-
-/* Save Profile Button */
-
+.back-btn,
 .profile-save {
-  min-width: 200px;
-  padding: 15px 25px;
-  background: #FF55A2;
-  color: #fff;
   border: none;
   border-radius: 9px;
-  font-size: 15px;
+  padding: 13px 20px;
+  background: #FF55A2;
+  color: #FFFFFF;
   font-weight: 700;
   cursor: pointer;
   transition: 0.2s;
 }
 
+.back-btn:hover,
 .profile-save:hover {
-  background: #e83f8d;
-  transform: translateY(-1px);
+  background: #E83F8D;
 }
 
-/* Responsive Design */
+.remove-btn {
+  margin-top: 8px;
+}
+
+.profile-save {
+  min-width: 200px;
+  padding: 15px 25px;
+  font-size: 15px;
+}
+
+.profile-message {
+  background: #F7FFE0;
+  color: #294438;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Signature confirmation popup */
+
+.success-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(41, 68, 56, 0.48);
+  animation: overlayFade 0.25s ease;
+}
+
+.success-popup {
+  width: 100%;
+  max-width: 410px;
+  padding: 35px 28px;
+  text-align: center;
+  background: #FFFFFF;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 18px 55px rgba(41, 68, 56, 0.18);
+  animation: popupAppear 0.3s ease;
+}
+
+.success-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #E9F4E9;
+  color: #4B8B64;
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.success-popup h2 {
+  margin: 0 0 10px;
+  color: #FF55A2;
+  font-size: 21px;
+}
+
+.success-popup > p {
+  color: #718474;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.signature-area {
+  margin: 25px 0 20px;
+  padding: 20px 12px;
+  background: #F7FFE0;
+  border-radius: 13px;
+}
+
+.signature-label {
+  display: block;
+  color: #718474;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.signature-text {
+  margin: 12px 0 8px;
+  color: #FF55A2;
+  font-family: "Brush Script MT", "Segoe Script",
+    "Lucida Handwriting", cursive;
+  font-size: 43px;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.signature-date {
+  margin: 0;
+  color: #405B49;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.success-popup button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 14px;
+  background: #FF55A2;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.success-popup button:hover {
+  background: #E83F8D;
+}
+
+@keyframes popupAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes overlayFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
 
 @media (max-width: 700px) {
   .profile-page {
@@ -239,4 +320,3 @@
     width: 100%;
   }
 }
-
