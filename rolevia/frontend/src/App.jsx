@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import {
   signUp,
@@ -7,11 +7,23 @@ import {
   signIn,
   signOut,
   resetPassword,
-  confirmResetPassword
+  confirmResetPassword,
+  getCurrentUser,
+  fetchAuthSession
 } from 'aws-amplify/auth'
 
 import CandidateProfile from './CandidateProfile.jsx'
 import './App.css'
+
+const navigation = [
+  { id: 'dashboard', icon: '⌂', label: 'Overview' },
+  { id: 'jobs', icon: '⌕', label: 'Find Jobs' },
+  { id: 'applications', icon: '▤', label: 'My Applications' },
+  { id: 'interviews', icon: '▦', label: 'Interviews' },
+  { id: 'profile', icon: '◎', label: 'My Profile' },
+  { id: 'support', icon: '🎧', label: 'Career Support' },
+  { id: 'settings', icon: '⚙', label: 'Settings' }
+]
 
 function App() {
   const [mode, setMode] = useState('register')
@@ -25,9 +37,50 @@ function App() {
 
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [authChecking, setAuthChecking] = useState(true)
   const [signedIn, setSignedIn] = useState(false)
-
   const [activePage, setActivePage] = useState('dashboard')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  // Check existing AWS Cognito session.
+  useEffect(() => {
+    let active = true
+
+    async function checkExistingSession() {
+      try {
+        const session = await fetchAuthSession()
+
+        if (!session.tokens?.accessToken) {
+          if (active) setSignedIn(false)
+          return
+        }
+
+        const user = await getCurrentUser()
+
+        if (active) {
+          setEmail(
+            user.signInDetails?.loginId || user.username || ''
+          )
+          setSignedIn(true)
+          setActivePage('dashboard')
+        }
+      } catch {
+        if (active) {
+          setSignedIn(false)
+        }
+      } finally {
+        if (active) {
+          setAuthChecking(false)
+        }
+      }
+    }
+
+    checkExistingSession()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   function validatePassword(value) {
     return (
@@ -46,6 +99,11 @@ function App() {
     setPassword('')
     setConfirmPassword('')
     setConfirmationCode('')
+  }
+
+  function navigateTo(page) {
+    setActivePage(page)
+    setMobileMenuOpen(false)
   }
 
   async function handleSubmit(e) {
@@ -110,8 +168,8 @@ function App() {
     try {
       if (step === 'verify') {
         const result = await confirmSignUp({
-          username: email,
-          confirmationCode
+          username: email.trim(),
+          confirmationCode: confirmationCode.trim()
         })
 
         if (result.isSignUpComplete) {
@@ -124,12 +182,10 @@ function App() {
         } else {
           setMessage('Additional verification is required.')
         }
-      }
-
-      else if (step === 'reset') {
+      } else if (step === 'reset') {
         await confirmResetPassword({
-          username: email,
-          confirmationCode,
+          username: email.trim(),
+          confirmationCode: confirmationCode.trim(),
           newPassword: password
         })
 
@@ -139,15 +195,13 @@ function App() {
         setConfirmPassword('')
         setConfirmationCode('')
         setMessage('Password reset successfully! Please log in.')
-      }
-
-      else if (mode === 'register') {
+      } else if (mode === 'register') {
         const result = await signUp({
-          username: email,
+          username: email.trim(),
           password,
           options: {
             userAttributes: {
-              email,
+              email: email.trim(),
               name: name.trim()
             }
           }
@@ -162,18 +216,20 @@ function App() {
             'Registration step: ' + result.nextStep.signUpStep
           )
         }
-      }
-
-      else {
+      } else {
         const result = await signIn({
-          username: email,
+          username: email.trim(),
           password
         })
 
         if (result.isSignedIn) {
+          const user = await getCurrentUser()
+
           setSignedIn(true)
           setActivePage('dashboard')
+          setName(user.signInDetails?.loginId || email)
           setMessage('')
+          setPassword('')
         } else {
           setMessage(
             'Additional sign-in step required: ' +
@@ -181,7 +237,6 @@ function App() {
           )
         }
       }
-
     } catch (error) {
       setMessage(error.message || 'Something went wrong.')
     } finally {
@@ -197,11 +252,13 @@ function App() {
       return
     }
 
+    if (loading) return
+
     setLoading(true)
 
     try {
       const result = await resetPassword({
-        username: email
+        username: email.trim()
       })
 
       if (
@@ -219,7 +276,6 @@ function App() {
           result.nextStep.resetPasswordStep
         )
       }
-
     } catch (error) {
       setMessage(error.message || 'Unable to reset password.')
     } finally {
@@ -228,6 +284,10 @@ function App() {
   }
 
   async function handleLogout() {
+    if (loading) return
+
+    setLoading(true)
+
     try {
       await signOut()
 
@@ -236,125 +296,322 @@ function App() {
       setMode('login')
       setStep('form')
       setPassword('')
+      setConfirmPassword('')
       setMessage('You have logged out successfully.')
-
     } catch (error) {
       setMessage(error.message || 'Logout failed.')
+    } finally {
+      setLoading(false)
     }
   }
 
-  // CANDIDATE PROFILE PAGE
-  if (signedIn && activePage === 'profile') {
-    return (
-      <CandidateProfile
-        email={email}
-        onBack={() => setActivePage('dashboard')}
-      />
-    )
-  }
-
-  // CANDIDATE DASHBOARD
-  if (signedIn) {
-    return (
-      <main className="page">
-
-        <nav className="navbar">
-          <div className="brand">
-            ROLE<span>VIA</span>
-          </div>
-
-          <span className="nav-text">
-            Your career journey starts here
-          </span>
-
-          <button
-            className="submit-btn"
-            type="button"
-            onClick={handleLogout}
-          >
-            Logout
-          </button>
-        </nav>
-
-        <section className="dashboard">
-
-          <div className="dashboard-heading">
-            <span className="candidate-label">
-              CANDIDATE / JOB SEEKER
+  function renderDashboardContent() {
+    if (activePage === 'dashboard') {
+      return (
+        <>
+          <div className="dashboard-welcome">
+            <span className="dashboard-eyebrow">
+              YOUR CAREER JOURNEY
             </span>
 
-            <h1>Welcome to Rolevia!</h1>
+            <h1>Hey, future achiever!</h1>
 
             <p>
-              Discover opportunities. Prepare. Apply. Track your progress.
+              Your next opportunity starts here. Discover, prepare,
+              apply and move forward with confidence.
             </p>
 
-            <p>Signed in as: {email}</p>
+            <button
+              className="welcome-action"
+              onClick={() => navigateTo('jobs')}
+            >
+              Explore opportunities <span>→</span>
+            </button>
+          </div>
+
+          <div className="section-heading">
+            <div>
+              <h2>Your Career Overview</h2>
+              <p>Everything you need for your job search.</p>
+            </div>
           </div>
 
           <div className="dashboard-grid">
+            <DashboardCard
+              icon="⌕"
+              title="Find Jobs"
+              description="Discover relevant job opportunities."
+              action="Explore Jobs"
+              onClick={() => navigateTo('jobs')}
+            />
 
-            <div className="dashboard-card">
-              <h3>Find Jobs</h3>
-              <p>Discover relevant job opportunities.</p>
-              <button type="button">
-                Explore Jobs
-              </button>
-            </div>
+            <DashboardCard
+              icon="▤"
+              title="My Applications"
+              description="Manage and track your applications."
+              action="View Applications"
+              onClick={() => navigateTo('applications')}
+            />
 
-            <div className="dashboard-card">
-              <h3>My Applications</h3>
-              <p>Manage and track your job applications.</p>
-              <button type="button">
-                View Applications
-              </button>
-            </div>
+            <DashboardCard
+              icon="▦"
+              title="Interviews"
+              description="Keep track of interview schedules."
+              action="View Interviews"
+              onClick={() => navigateTo('interviews')}
+            />
 
-            <div className="dashboard-card">
-              <h3>Interview Tracking</h3>
-              <p>Track interview schedules and progress.</p>
-              <button type="button">
-                View Interviews
-              </button>
-            </div>
+            <DashboardCard
+              icon="◎"
+              title="My Profile"
+              description="Manage your personal and professional details."
+              action="View Profile"
+              onClick={() => navigateTo('profile')}
+            />
 
-            <div className="dashboard-card">
-              <h3>My Profile</h3>
-              <p>Manage your personal and professional details.</p>
-              <button
-                type="button"
-                onClick={() => setActivePage('profile')}
-              >
-                View Profile
-              </button>
-            </div>
+            <DashboardCard
+              icon="🎧"
+              title="Career Support"
+              description="Get guidance during your job search."
+              action="Get Support"
+              onClick={() => navigateTo('support')}
+            />
 
-            <div className="dashboard-card">
-              <h3>Career Support</h3>
-              <p>Get guidance during your job search.</p>
-              <button type="button">
-                Get Support
-              </button>
-            </div>
-
-            <div className="dashboard-card">
-              <h3>Career Outcomes</h3>
-              <p>Record offers and career outcomes.</p>
-              <button type="button">
-                View Outcomes
-              </button>
-            </div>
-
+            <DashboardCard
+              icon="↗"
+              title="Career Outcomes"
+              description="Keep track of offers and career progress."
+              action="View Outcomes"
+              onClick={() => navigateTo('outcomes')}
+            />
           </div>
-        </section>
+        </>
+      )
+    }
+
+    const pageDetails = {
+      jobs: {
+        eyebrow: 'OPPORTUNITY DISCOVERY',
+        title: 'Find Jobs',
+        description: 'Explore opportunities that match your career goals.',
+        detail: 'The job discovery module will be connected here next. Job listings and application links are not yet connected.'
+      },
+
+      applications: {
+        eyebrow: 'YOUR JOB SEARCH',
+        title: 'My Applications',
+        description: 'Keep your job application journey organised.',
+        detail: 'Your application tracking module will appear here. No application records have been created yet.'
+      },
+
+      interviews: {
+        eyebrow: 'INTERVIEW PLANNER',
+        title: 'Interview Tracking',
+        description: 'Manage your interview schedules and updates.',
+        detail: 'Your interview calendar and interview status tracking will be added here.'
+      },
+
+      support: {
+        eyebrow: 'WE ARE HERE TO HELP',
+        title: 'Career Support',
+        description: 'Get help as you move forward in your career.',
+        detail: 'The Rolevia Support Team module will be connected here.'
+      },
+
+      settings: {
+        eyebrow: 'ACCOUNT PREFERENCES',
+        title: 'Settings',
+        description: 'Manage your account preferences.',
+        detail: 'Account settings and notification preferences will be added here.'
+      },
+
+      outcomes: {
+        eyebrow: 'CAREER PROGRESS',
+        title: 'Career Outcomes',
+        description: 'Keep track of offers and career milestones.',
+        detail: 'You will be able to record offers and distinguish candidate-reported outcomes from verified placements here.'
+      }
+    }
+
+    const details = pageDetails[activePage]
+
+    if (!details) return null
+
+    return (
+      <div className="module-page">
+        <span className="dashboard-eyebrow">
+          {details.eyebrow}
+        </span>
+
+        <h1>{details.title}</h1>
+
+        <p className="module-description">
+          {details.description}
+        </p>
+
+        <div className="module-placeholder">
+          <div className="placeholder-icon">✦</div>
+
+          <h2>{details.title} module</h2>
+
+          <p>{details.detail}</p>
+
+          <button
+            className="module-back-button"
+            onClick={() => navigateTo('dashboard')}
+          >
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // Wait until Cognito session check is complete.
+  if (authChecking) {
+    return (
+      <main className="page">
+        <div className="auth-card">
+          <h2>Welcome to Rolevia</h2>
+          <p className="subtitle">
+            Checking your secure account session...
+          </p>
+        </div>
       </main>
     )
   }
 
-  // LOGIN AND REGISTRATION PAGE
+  // Keep Candidate Profile independent.
+  if (signedIn && activePage === 'profile') {
+    return (
+      <CandidateProfile
+        email={email}
+        onBack={() => navigateTo('dashboard')}
+      />
+    )
+  }
+
+  // Candidate Dashboard - original design preserved.
+  if (signedIn) {
+    const currentPage = navigation.find(
+      item => item.id === activePage
+    )
+
+    return (
+      <main className="dashboard-shell">
+        <header className="dashboard-header">
+          <button
+            className="mobile-menu-button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle navigation"
+          >
+            ☰
+          </button>
+
+          <div className="dashboard-brand">
+            <div className="brand-monogram">AB</div>
+            <span>ROLEVIA</span>
+          </div>
+
+          <div className="header-right">
+            <span className="header-tagline">
+              Your career journey starts here
+            </span>
+
+            <div className="header-divider" />
+
+            <div className="header-avatar">
+              {(name || email || 'A').charAt(0).toUpperCase()}
+            </div>
+
+            <button
+              className="logout-button"
+              onClick={handleLogout}
+              disabled={loading}
+            >
+              {loading ? 'Please wait...' : 'Logout'}
+            </button>
+          </div>
+        </header>
+
+        <div className="dashboard-body">
+          <aside
+            className={`dashboard-sidebar ${
+              mobileMenuOpen ? 'sidebar-open' : ''
+            }`}
+          >
+            <div className="sidebar-account">
+              <div className="sidebar-avatar">
+                {(name || email || 'A').charAt(0).toUpperCase()}
+              </div>
+
+              <div className="sidebar-account-info">
+                <strong>Candidate</strong>
+                <span>Job Seeker</span>
+              </div>
+            </div>
+
+            <div className="sidebar-label">WORKSPACE</div>
+
+            <nav className="sidebar-navigation">
+              {navigation.map(item => (
+                <button
+                  key={item.id}
+                  className={`sidebar-link ${
+                    activePage === item.id ? 'active' : ''
+                  }`}
+                  onClick={() => navigateTo(item.id)}
+                >
+                  <span className="sidebar-icon">
+                    {item.icon}
+                  </span>
+
+                  <span>{item.label}</span>
+
+                  {activePage === item.id && (
+                    <span className="active-indicator" />
+                  )}
+                </button>
+              ))}
+            </nav>
+
+            <div className="sidebar-help">
+              <span className="help-icon">🎧</span>
+
+              <strong>Need assistance?</strong>
+
+              <p>Our support team is here to help.</p>
+
+              <button onClick={() => navigateTo('support')}>
+                Contact Support →
+              </button>
+            </div>
+
+            <div className="sidebar-email" title={email}>
+              Signed in as
+              <strong>{email}</strong>
+            </div>
+          </aside>
+
+          <section className="dashboard-main">
+            <div className="dashboard-breadcrumb">
+              <span>Workspace</span>
+              <span>/</span>
+              <strong>
+                {currentPage?.label || 'Career Outcomes'}
+              </strong>
+            </div>
+
+            {renderDashboardContent()}
+          </section>
+        </div>
+      </main>
+    )
+  }
+
+  // Login and Registration - original design preserved.
   return (
     <main className="page">
-
       <nav className="navbar">
         <div className="brand">
           ROLE<span>VIA</span>
@@ -366,15 +623,12 @@ function App() {
       </nav>
 
       <section className="auth-layout">
-
         <div className="welcome-panel">
-
-          <span className="eyebrow">
-            SMART CAREER PLATFORM
-          </span>
+          <span className="eyebrow">SMART CAREER PLATFORM</span>
 
           <h1>
-            Discover opportunities.<br />
+            Discover opportunities.
+            <br />
             Build your future.
           </h1>
 
@@ -407,11 +661,9 @@ function App() {
               <p>Follow interviews and career outcomes.</p>
             </div>
           </div>
-
         </div>
 
         <div className="auth-card">
-
           <div className="candidate-label">
             CANDIDATE / JOB SEEKER
           </div>
@@ -438,7 +690,6 @@ function App() {
 
           {step === 'form' && (
             <div className="tabs">
-
               <button
                 className={mode === 'register' ? 'active' : ''}
                 type="button"
@@ -454,16 +705,13 @@ function App() {
               >
                 Login
               </button>
-
             </div>
           )}
 
           <form onSubmit={handleSubmit}>
-
             {step === 'form' && mode === 'register' && (
               <label>
                 Full name
-
                 <input
                   type="text"
                   placeholder="Enter your full name"
@@ -477,7 +725,6 @@ function App() {
 
             <label>
               Email address
-
               <input
                 type="email"
                 placeholder="Enter your email address"
@@ -492,7 +739,6 @@ function App() {
             {step === 'verify' && (
               <label>
                 Email verification code
-
                 <input
                   type="text"
                   placeholder="Enter verification code"
@@ -507,7 +753,6 @@ function App() {
               <>
                 <label>
                   Password reset code
-
                   <input
                     type="text"
                     placeholder="Enter reset code"
@@ -519,7 +764,6 @@ function App() {
 
                 <label>
                   New password
-
                   <input
                     type="password"
                     placeholder="Enter new password"
@@ -532,7 +776,6 @@ function App() {
 
                 <label>
                   Confirm new password
-
                   <input
                     type="password"
                     placeholder="Confirm new password"
@@ -549,7 +792,6 @@ function App() {
               <>
                 <label>
                   Password
-
                   <input
                     type="password"
                     placeholder="Enter your password"
@@ -567,7 +809,6 @@ function App() {
                 {mode === 'register' && (
                   <label>
                     Confirm password
-
                     <input
                       type="password"
                       placeholder="Re-enter your password"
@@ -602,7 +843,6 @@ function App() {
                       ? 'Create Candidate Account'
                       : 'Login to Rolevia'}
             </button>
-
           </form>
 
           {step === 'form' && mode === 'login' && (
@@ -619,6 +859,7 @@ function App() {
           {step !== 'form' && (
             <button
               type="button"
+              className="auth-back-button"
               onClick={() => {
                 setStep('form')
                 setMessage('')
@@ -633,7 +874,6 @@ function App() {
 
           <div className="security">
             <span>🔐</span>
-
             <div>
               <strong>Secure account access</strong>
               <p>Authentication powered by AWS Cognito.</p>
@@ -644,11 +884,25 @@ function App() {
             By continuing, you agree to Rolevia's
             Terms and Privacy Policy.
           </p>
-
         </div>
-
       </section>
     </main>
+  )
+}
+
+function DashboardCard({ icon, title, description, action, onClick }) {
+  return (
+    <article className="dashboard-card">
+      <div className="dashboard-card-icon">{icon}</div>
+
+      <h3>{title}</h3>
+
+      <p>{description}</p>
+
+      <button type="button" onClick={onClick}>
+        {action} <span>→</span>
+      </button>
+    </article>
   )
 }
 
