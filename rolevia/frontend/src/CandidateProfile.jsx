@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react'
 import './CandidateProfile.css'
 
@@ -40,7 +41,6 @@ function CandidateProfile({ email, onBack }) {
     }
 
     const reader = new FileReader()
-
     reader.onload = () => update('profilePhoto', reader.result)
     reader.onerror = () =>
       setMessage('Unable to load this photo. Please try another.')
@@ -59,13 +59,15 @@ function CandidateProfile({ email, onBack }) {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ]
 
-    if (!allowedTypes.includes(file.type)) {
+    if (
+      !allowedTypes.includes(file.type) &&
+      !/\.(pdf|doc|docx)$/i.test(file.name)
+    ) {
       setMessage('Please upload a PDF or Word document.')
       event.target.value = ''
       return
     }
 
-    // Keep the file small because this version stores it in browser storage.
     if (file.size > 700 * 1024) {
       setMessage('Please upload a resume smaller than 700 KB.')
       event.target.value = ''
@@ -211,28 +213,6 @@ function CandidateProfile({ email, onBack }) {
     { value: 'minimal-grey', label: 'Minimal Grey' }
   ]
 
-  const roleSuggestions = [
-    'Cloud Engineer',
-    'DevOps Engineer',
-    'Software Developer',
-    'Frontend Developer',
-    'Backend Developer',
-    'Full Stack Developer',
-    'Data Analyst',
-    'Data Scientist',
-    'AI / ML Engineer',
-    'Cybersecurity Engineer',
-    'UI / UX Designer',
-    'Product Designer',
-    'Product Manager',
-    'Business Analyst',
-    'QA Engineer',
-    'Network Engineer',
-    'System Administrator',
-    'Student / Graduate',
-    'Career Switcher'
-  ]
-
   const selectedRole = profile.roleStamp || ''
 
   const initials = (profile.fullName || 'Candidate')
@@ -305,19 +285,14 @@ function CandidateProfile({ email, onBack }) {
           </label>
 
           <label>
-            Professional Role Stamp
+            Role Stamp
             <input
-              list="role-stamp-options"
+              type="text"
               value={selectedRole}
               onChange={e => update('roleStamp', e.target.value)}
-              placeholder="Type your professional role"
+              placeholder="Create your own role stamp"
               maxLength={45}
             />
-            <datalist id="role-stamp-options">
-              {roleSuggestions.map(role => (
-                <option key={role} value={role} />
-              ))}
-            </datalist>
           </label>
 
           <label className="photo-upload-label">
@@ -891,3 +866,4 @@ function CandidateProfile({ email, onBack }) {
 }
 
 export default CandidateProfile
+
