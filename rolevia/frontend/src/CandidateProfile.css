@@ -1,4 +1,9 @@
 
+/* =====================================
+   ROLEVIA CANDIDATE PROFILE
+   Original Profile Design
+===================================== */
+
 .profile-page {
   min-height: 100vh;
   width: 100%;
@@ -162,7 +167,426 @@
   font-size: 14px;
 }
 
-/* Signature confirmation popup */
+
+/* =====================================
+   CANDIDATE FLIP CARD SECTION
+===================================== */
+
+.candidate-card-section {
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto 30px;
+  padding: 28px;
+  background: #FFFFFF;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(41, 68, 56, 0.08);
+  box-sizing: border-box;
+}
+
+.candidate-card-heading h2 {
+  color: #294438;
+  font-size: 23px;
+  margin: 10px 0 6px;
+}
+
+.candidate-card-heading p {
+  color: #718474;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+/* =====================================
+   CARD CUSTOMISATION
+===================================== */
+
+.card-customisation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 25px 0 10px;
+}
+
+.card-customisation label {
+  display: block;
+  color: #405B49;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.card-customisation select,
+.card-customisation input {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 9px;
+  padding: 10px 12px;
+  border: 1px solid #D8DFC5;
+  border-radius: 9px;
+  background: #F7FFE0;
+  color: #294438;
+  box-sizing: border-box;
+  font-size: 13px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.card-customisation select:focus,
+.card-customisation input:focus {
+  border-color: #A8B69A;
+  box-shadow: 0 0 0 3px rgba(168, 182, 154, 0.15);
+}
+
+.photo-upload-label input {
+  display: none;
+}
+
+.photo-upload-label span {
+  display: block;
+  margin-top: 9px;
+  padding: 13px;
+  text-align: center;
+  background: #F7FFE0;
+  border: 1px solid #D8DFC5;
+  border-radius: 9px;
+  color: #405B49;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.photo-upload-label span:hover {
+  border-color: #FF55A2;
+  background: #FFF7FA;
+}
+
+.card-photo-hint,
+.flip-card-hint {
+  color: #718474;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* =====================================
+   FLIP CARD STRUCTURE
+===================================== */
+
+.candidate-flip-card {
+  width: 100%;
+  max-width: 650px;
+  height: 350px;
+  margin: 25px auto 12px;
+  perspective: 1200px;
+  cursor: pointer;
+  outline: none;
+}
+
+.candidate-flip-card:focus-visible {
+  outline: 3px solid #FF55A2;
+  outline-offset: 5px;
+  border-radius: 20px;
+}
+
+.candidate-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.candidate-flip-card.is-flipped .candidate-card-inner {
+  transform: rotateY(180deg);
+}
+
+.candidate-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 27px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 15px 35px rgba(41, 68, 56, 0.12);
+}
+
+.candidate-card-back {
+  transform: rotateY(180deg);
+}
+
+
+/* =====================================
+   CARD FRONT AND BACK CONTENT
+===================================== */
+
+.card-topline,
+.card-bottomline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.card-bottomline {
+  font-size: 9px;
+}
+
+.card-front-content {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+}
+
+.candidate-photo {
+  width: 145px;
+  height: 165px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 15px rgba(41, 68, 56, 0.08);
+  font-size: 42px;
+  font-weight: 800;
+}
+
+.candidate-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.candidate-card-info {
+  min-width: 0;
+}
+
+.card-small-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  opacity: 0.7;
+}
+
+.candidate-card-info h2 {
+  margin: 12px 0 8px;
+  font-size: clamp(23px, 4vw, 34px);
+  overflow-wrap: anywhere;
+}
+
+.candidate-role {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.role-stamp {
+  display: inline-block;
+  margin-top: 13px;
+  padding: 8px 12px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.75);
+  color: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   FLIP CARD BACK
+===================================== */
+
+.signature-card-content {
+  width: 100%;
+}
+
+.signature-card-content h2 {
+  margin: 9px 0 15px;
+  font-size: 27px;
+  overflow-wrap: anywhere;
+}
+
+.signature-card-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.signature-card-details p {
+  margin: 0;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.signature-card-details p span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  opacity: 0.65;
+}
+
+.card-signature {
+  margin-top: 12px;
+}
+
+.card-signature span {
+  display: block;
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+.card-signature strong {
+  display: block;
+  margin-top: 3px;
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 500;
+}
+
+
+/* =====================================
+   THEME 1: SAGE MIST
+===================================== */
+
+.candidate-flip-card.sage-mist .candidate-card-face {
+  background: linear-gradient(135deg, #F5F8ED, #E3EBD9);
+  color: #294438;
+  border: 1px solid #D7E2CC;
+}
+
+
+/* =====================================
+   THEME 2: LAVENDER CLOUD
+===================================== */
+
+.candidate-flip-card.lavender-cloud .candidate-card-face {
+  background: linear-gradient(135deg, #FAF8FF, #EAE4F7);
+  color: #51466B;
+  border: 1px solid #DDD4EF;
+}
+
+
+/* =====================================
+   THEME 3: PEACH CREAM
+===================================== */
+
+.candidate-flip-card.peach-cream .candidate-card-face {
+  background: linear-gradient(135deg, #FFF9F1, #FBE9D9);
+  color: #79543F;
+  border: 1px solid #F0DCC9;
+}
+
+
+/* =====================================
+   THEME 4: ARCTIC WHITE
+===================================== */
+
+.candidate-flip-card.arctic-white .candidate-card-face {
+  background: linear-gradient(135deg, #FFFFFF, #EAF3F7);
+  color: #38596B;
+  border: 1px solid #D6E5EC;
+}
+
+
+/* =====================================
+   THEME 5: ROSE PEARL
+===================================== */
+
+.candidate-flip-card.rose-pearl .candidate-card-face {
+  background: linear-gradient(135deg, #FFF9FA, #F5E7EB);
+  color: #79515D;
+  border: 1px solid #EBD8DE;
+}
+
+
+/* =====================================
+   THEME 6: MINIMAL GREY
+===================================== */
+
+.candidate-flip-card.minimal-grey .candidate-card-face {
+  background: linear-gradient(135deg, #FFFFFF, #EEEEEB);
+  color: #414B47;
+  border: 1px solid #DEDFDA;
+}
+
+
+/* =====================================
+   RESUME UPLOAD
+===================================== */
+
+.resume-upload-label {
+  display: block;
+  color: #405B49;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.resume-upload-label input {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #D8DFC5;
+  border-radius: 9px;
+  background: #F7FFE0;
+  color: #294438;
+  box-sizing: border-box;
+  font-size: 13px;
+}
+
+.resume-upload-label input:focus {
+  outline: none;
+  border-color: #A8B69A;
+}
+
+.resume-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  margin-top: 12px;
+  background: #FFFFFF;
+  border: 1px solid #D8DFC5;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.resume-file-row span {
+  overflow-wrap: anywhere;
+}
+
+.resume-file-row a {
+  color: #E83F8D;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.resume-file-row a:hover {
+  text-decoration: underline;
+}
+
+
+/* =====================================
+   EXISTING SIGNATURE SUCCESS POPUP
+===================================== */
 
 .success-overlay {
   position: fixed;
@@ -264,6 +688,11 @@
   background: #E83F8D;
 }
 
+
+/* =====================================
+   ANIMATIONS
+===================================== */
+
 @keyframes popupAppear {
   from {
     opacity: 0;
@@ -285,6 +714,11 @@
     opacity: 1;
   }
 }
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
 
 @media (max-width: 700px) {
   .profile-page {
@@ -319,4 +753,73 @@
   .profile-save {
     width: 100%;
   }
+
+  .candidate-card-section {
+    padding: 18px;
+  }
+
+  .card-customisation {
+    grid-template-columns: 1fr;
+  }
+
+  .candidate-flip-card {
+    height: 390px;
+  }
+
+  .candidate-card-face {
+    padding: 19px;
+  }
+
+  .card-front-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .candidate-photo {
+    width: 90px;
+    height: 95px;
+    font-size: 30px;
+  }
+
+  .candidate-card-info h2 {
+    font-size: 23px;
+  }
+
+  .signature-card-content h2 {
+    font-size: 22px;
+  }
+
+  .signature-card-details {
+    gap: 8px 10px;
+  }
+
+  .signature-card-details p {
+    font-size: 10px;
+  }
+
+  .card-topline,
+  .card-bottomline {
+    font-size: 8px;
+  }
+
+  .resume-file-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
+
+
+/* =====================================
+   ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .candidate-card-inner,
+  .success-overlay,
+  .success-popup {
+    transition: none;
+    animation: none;
+  }
+}
+
